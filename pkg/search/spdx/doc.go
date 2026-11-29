@@ -188,7 +188,11 @@ func (d *spdxDoc) matchEngine(matchCriteria string, mfunc func(*v2_3.Package) []
 	pkgIdx := []int{}
 
 	if d.opts.IsRegularExp() {
-		regE = regexp.MustCompile(matchCriteria)
+		pattern := matchCriteria
+		if d.opts.DoIgnoreCase() {
+			pattern = "(?i)" + pattern
+		}
+		regE = regexp.MustCompile(pattern)
 	}
 
 	for i, pkg := range d.doc.Packages {
@@ -198,14 +202,8 @@ func (d *spdxDoc) matchEngine(matchCriteria string, mfunc func(*v2_3.Package) []
 		}
 		for _, s := range mSubject {
 			if d.opts.IsRegularExp() {
-				if d.opts.DoIgnoreCase() {
-					if regE.MatchString(strings.ToLower(s)) {
-						pkgIdx = append(pkgIdx, i)
-					}
-				} else {
-					if regE.MatchString(s) {
-						pkgIdx = append(pkgIdx, i)
-					}
+				if regE.MatchString(s) {
+					pkgIdx = append(pkgIdx, i)
 				}
 			} else {
 				if d.opts.DoIgnoreCase() {
