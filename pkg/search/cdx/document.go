@@ -191,7 +191,11 @@ func (doc *cdxDoc) matchEngine(mCriteria string, mfunc func(*cydx.Component) []s
 	pkgIdx := []int{}
 
 	if doc.opts.IsRegularExp() {
-		regE = regexp.MustCompile(mCriteria)
+		pattern := mCriteria
+		if doc.opts.DoIgnoreCase() {
+			pattern = "(?i)" + pattern
+		}
+		regE = regexp.MustCompile(pattern)
 	}
 
 	for i, comp := range doc.allComps {
@@ -201,14 +205,8 @@ func (doc *cdxDoc) matchEngine(mCriteria string, mfunc func(*cydx.Component) []s
 		}
 		for _, s := range mSubject {
 			if doc.opts.IsRegularExp() {
-				if doc.opts.DoIgnoreCase() {
-					if regE.MatchString(strings.ToLower(s)) {
-						pkgIdx = append(pkgIdx, i)
-					}
-				} else {
-					if regE.MatchString(s) {
-						pkgIdx = append(pkgIdx, i)
-					}
+				if regE.MatchString(s) {
+					pkgIdx = append(pkgIdx, i)
 				}
 			} else {
 				if doc.opts.DoIgnoreCase() {
